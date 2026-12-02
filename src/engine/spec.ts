@@ -14,6 +14,8 @@ export type Sort = (typeof SORTS)[number];
 // chartArea draws the legend inside the plot, in its top-left corner
 export const LEGEND_SIDES = ["top", "bottom", "left", "right", "chartArea"] as const;
 export type LegendSide = (typeof LEGEND_SIDES)[number];
+export const LEGEND_ALIGNS = ["start", "center", "end"] as const;
+export type LegendAlign = (typeof LEGEND_ALIGNS)[number];
 
 export const DATE_UNITS = ["day", "week", "month", "year"] as const;
 export type DateUnit = (typeof DATE_UNITS)[number];
@@ -23,6 +25,9 @@ export const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?
 
 export const AXIS_IDS = ["x", "y", "r"] as const;
 export type AxisId = (typeof AXIS_IDS)[number];
+// The sides each cartesian axis can sit on, its default first
+export const AXIS_SIDES = { x: ["bottom", "top"], y: ["left", "right"] } as const;
+export type AxisSide = (typeof AXIS_SIDES)[keyof typeof AXIS_SIDES][number];
 
 /** One axis as Chart.js names it: x runs across and y up, whichever holds the values; r is the radar and polar area scale. */
 export interface AxisSpec {
@@ -38,8 +43,8 @@ export interface AxisSpec {
   ticks?: boolean;
   /** Pixels between the tick labels and the axis. */
   tickPadding?: number;
-  /** y only: the side the axis sits on, left by default. */
-  position?: "left" | "right";
+  /** The side the axis sits on: x takes bottom (default) or top, y left (default) or right. */
+  position?: AxisSide;
 }
 
 export const STEPS = ["before", "after", "middle"] as const;
@@ -111,6 +116,8 @@ export interface ChartSpec {
   spanGaps?: boolean;
   /** Show the legend, or show it on one side or inside the plot (chartArea). Defaults to shown when there is more than one series, and for pie, doughnut and polar area. */
   legend?: boolean | LegendSide;
+  /** Where along its side the legend sits. Default center, or start for a chartArea legend. */
+  legendAlign?: LegendAlign;
   /** Range, direction and visibility per axis. */
   axes?: Partial<Record<AxisId, AxisSpec>>;
   /** Chart height in pixels. Wins over the default and over the height horizontal bars grow to. */

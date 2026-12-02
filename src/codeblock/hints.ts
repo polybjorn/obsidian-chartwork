@@ -28,7 +28,8 @@ const ONLY_FOR: Record<string, readonly string[]> = {
   yLine: ["bar", "line"],
   average: ["bar", "line"],
   cumulative: ["bar", "line"],
-  yPosition: ["bar", "line"],
+  xPosition: ["bar", "line", "scatter"],
+  yPosition: ["bar", "line", "scatter"],
   height: LABELLED,
   csv: LABELLED,
 };

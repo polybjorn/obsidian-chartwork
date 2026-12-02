@@ -48,7 +48,7 @@ void test("a Chartwork key on a chart type that does not use it is named", () =>
   assert.equal(blockHint({ ...bar, type: "polarArea", cumulative: true }), "A polar area chart doesn't use cumulative.");
   assert.equal(blockHint({ ...bar, type: "radar", valueLabels: true }), "A radar chart doesn't use valueLabels.");
   assert.equal(blockHint({ ...bar, type: "radar", yPosition: "right" }), "A radar chart doesn't use yPosition.");
-  assert.equal(blockHint({ ...bar, type: "line", yPosition: "right", legendPosition: "chartArea" }), undefined);
+  assert.equal(blockHint({ ...bar, type: "line", yPosition: "right", xPosition: "top", legendPosition: "chartArea", legendAlign: "end" }), undefined);
   assert.equal(blockHint({ ...bar, type: "line", average: true, valueLabels: true }), undefined);
 });
 

@@ -480,8 +480,12 @@ export function buildConfig(spec: ChartSpec, theme: Theme): ChartConfiguration {
   }
 
   const maxLabel = Math.max(0, ...data.series.flatMap((s) => s.values.map((v) => (v === null ? 0 : String(v).length))));
-  const padding = labelsOn && labelShape !== "arc"
-    ? horizontal ? { right: 12 + maxLabel * Math.ceil(smallSize(theme) * 0.65) } : { top: smallSize(theme) + 8 }
+  const labelRoom = 12 + maxLabel * Math.ceil(smallSize(theme) * 0.65);
+  // Sideways bars' labels run past the bar ends. With the label axis on the
+  // right, the room goes between the plot and that axis, not outside it.
+  const labelsRight = horizontal && spec.axes?.y?.position === "right";
+  const padding = labelsOn && labelShape !== "arc" && !labelsRight
+    ? horizontal ? { right: labelRoom } : { top: smallSize(theme) + 8 }
     : undefined;
 
   // Tooltips name their series or slice in text, and the color key would only
@@ -490,7 +494,7 @@ export function buildConfig(spec: ChartSpec, theme: Theme): ChartConfiguration {
   const plugins: Obj = {
     legend: {
       display: legendShown(spec, datasets.length),
-      ...legendPlace(spec.legend),
+      ...legendPlace(spec.legend, spec.legendAlign),
       labels: legendLabels(theme),
     },
     title: { display: Boolean(spec.title), text: spec.title ?? "", color: theme.text, font: titleFont(theme) },
@@ -523,6 +527,7 @@ export function buildConfig(spec: ChartSpec, theme: Theme): ChartConfiguration {
       ticks: { color: theme.text, font: textFont(theme) },
       grid: horizontal ? { display: false } : { color: theme.grid },
     };
+    if (labelsOn && labelsRight) (categoryAxis.ticks as Obj).padding = labelRoom;
     if (spec.dateUnit && onTimeAxis(spec)) {
       Object.assign(categoryAxis, timeAxis(spec.dateUnit));
       // A time axis runs upward, but sideways bars read top-down like a list
@@ -630,11 +635,13 @@ function stackTotal(series: PreparedSeries[], items: HoveredPoint[]): string {
   return values.length > 1 ? `Total: ${formatLabel(values.reduce((a, b) => a + b, 0), undefined)}` : "";
 }
 
-// A legend inside the plot sits in its top-left corner, where a chart whose
+// A legend inside the plot defaults to its top-left corner, where a chart whose
 // lines start low leaves room
-export function legendPlace(legend: ChartSpec["legend"]): Obj {
-  if (typeof legend !== "string") return {};
-  return legend === "chartArea" ? { position: legend, align: "start" } : { position: legend };
+export function legendPlace(legend: ChartSpec["legend"], align: ChartSpec["legendAlign"]): Obj {
+  const out: Obj = typeof legend === "string" ? { position: legend } : {};
+  const at = align ?? (legend === "chartArea" ? "start" : undefined);
+  if (at) out.align = at;
+  return out;
 }
 
 function legendShown(spec: ChartSpec, datasetCount: number): boolean {

@@ -1,6 +1,6 @@
 import { isObj, isOneOf } from "../engine/guards.ts";
 import type { Obj } from "../engine/guards.ts";
-import { AXIS_IDS, CHART_KINDS, DATE_UNITS, ISO_DATE, LEGEND_SIDES, SORTS, STEPS } from "../engine/spec.ts";
+import { AXIS_IDS, AXIS_SIDES, CHART_KINDS, DATE_UNITS, ISO_DATE, LEGEND_ALIGNS, LEGEND_SIDES, SORTS, STEPS } from "../engine/spec.ts";
 import type { AxisSpec, ChartSpec, Series } from "../engine/spec.ts";
 import { unknownKeyText } from "../engine/hint.ts";
 
@@ -8,7 +8,7 @@ const SPEC_KEYS = [
   "kind", "labels", "series", "title", "horizontal", "stacked", "valueLabels", "sort", "order",
   "topN", "other", "categoryColors", "labelColors", "valueTitle", "beginAtZero", "tension", "legend",
   "barThickness", "axes", "spanGaps", "referenceLines", "average", "dateUnit",
-  "bestFit", "bestFitTitle", "bestFitNumber", "height", "width", "cumulative",
+  "bestFit", "bestFitTitle", "bestFitNumber", "height", "width", "cumulative", "legendAlign",
 ] as const;
 const SERIES_KEYS = ["name", "values", "color", "fill", "stepped", "hidden", "pointRadius"] as const;
 const AXIS_KEYS = ["min", "max", "reverse", "display", "ticks", "tickPadding", "position"] as const;
@@ -142,11 +142,12 @@ function axes(v: unknown): Partial<Record<(typeof AXIS_IDS)[number], AxisSpec>> 
     }
     const pad = a.tickPadding;
     if (pad !== undefined && (typeof pad !== "number" || !Number.isFinite(pad))) fail(`${path}.tickPadding`, "a number", pad);
-    // Only the y axis takes a side: an x axis on the left or right is no axis at all
     const side = a.position;
-    if (side !== undefined && id !== "y") fail(`${path}.position`, "unset, as only axes.y takes a position", side);
-    if (side !== undefined && side !== "left" && side !== "right") {
-      throw new Error(`chartwork: axes.y.position must be "left" or "right", got ${JSON.stringify(side)}`);
+    if (side !== undefined) {
+      // r is a ring around the middle, with no side to sit on
+      if (id === "r") fail(`${path}.position`, "unset, as axes.r has no side", side);
+      const sides = AXIS_SIDES[id];
+      if (!isOneOf(sides, side)) throw new Error(`chartwork: ${path}.position must be "${sides.join('" or "')}", got ${JSON.stringify(side)}`);
     }
     out[id] = { ...(a as AxisSpec) };
   }
@@ -205,6 +206,9 @@ export function validateSpec(input: unknown): ChartSpec {
   }
   if (input.legend !== undefined && typeof input.legend !== "boolean" && !isOneOf(LEGEND_SIDES, input.legend)) {
     throw new Error(`chartwork: legend must be true, false or one of ${LEGEND_SIDES.join(", ")}, got ${JSON.stringify(input.legend)}`);
+  }
+  if (input.legendAlign !== undefined && !isOneOf(LEGEND_ALIGNS, input.legendAlign)) {
+    throw new Error(`chartwork: legendAlign must be one of ${LEGEND_ALIGNS.join(", ")}, got ${JSON.stringify(input.legendAlign)}`);
   }
   optNum(input, "barThickness");
   optNum(input, "height");

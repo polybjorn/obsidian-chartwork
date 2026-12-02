@@ -638,6 +638,8 @@ void test("a chartArea legend sits in the plot's top-left corner, a side legend 
   assert.equal(at(opts({ ...spec, legend: "right" }), "plugins.legend.position"), "right");
   assert.equal(at(opts({ ...spec, legend: "right" }), "plugins.legend.align"), undefined);
   assert.equal(at(opts(spec), "plugins.legend.position"), undefined);
+  assert.equal(at(opts({ ...spec, legend: "chartArea", legendAlign: "end" }), "plugins.legend.align"), "end");
+  assert.equal(at(opts({ ...spec, legend: "bottom", legendAlign: "start" }), "plugins.legend.align"), "start");
 });
 
 void test("a chartArea legend takes no height from horizontal bars", () => {
@@ -648,4 +650,14 @@ void test("a chartArea legend takes no height from horizontal bars", () => {
 void test("the y axis position moves the value axis to the right", () => {
   assert.equal(at(opts({ ...spec, kind: "line", axes: { y: { position: "right" } } }), "scales.y.position"), "right");
   assert.equal(at(opts({ ...spec, kind: "line" }), "scales.y.position"), undefined);
+  assert.equal(at(opts({ ...spec, axes: { x: { position: "top" } } }), "scales.x.position"), "top");
+});
+
+void test("sideways value labels keep their room when the label axis sits on the right", () => {
+  const bars: ChartSpec = { ...spec, kind: "bar", horizontal: true, valueLabels: true };
+  const room = at(opts(bars), "layout.padding.right");
+  assert.ok(typeof room === "number" && room > 0);
+  const right = opts({ ...bars, axes: { y: { position: "right" } } });
+  assert.equal(at(right, "layout.padding"), undefined);
+  assert.equal(at(right, "scales.y.ticks.padding"), room);
 });

@@ -78,6 +78,7 @@ The handle's `update` takes the shape the chart was made with: a spec for a spec
 | `tension` | number | Line curve from 0 to 1. Left out, the line takes a gentle curve that never overshoots the values it joins |
 | `spanGaps` | boolean | A line or radar joins across a `null` value instead of leaving a gap |
 | `legend` | boolean, `"top"`, `"bottom"`, `"left"`, `"right"`, `"chartArea"` | Default shown for pie, doughnut, polar area and multi-series charts |
+| `legendAlign` | `"start"`, `"center"`, `"end"` | Where along its side the legend sits. Default `"center"`, or `"start"` for a `"chartArea"` legend |
 | `barThickness` | number | Pixels per bar on a horizontal chart. Default 28 |
 | `height` | number | Chart height in pixels, default 300. The chart keeps it while the width follows the pane. Wins over the height a horizontal bar chart grows to from `barThickness` |
 | `width` | string or number | Chart width, as CSS (`"60%"`) or pixels (`400`). Default is the full width. An update can change it |
@@ -87,7 +88,7 @@ The handle's `update` takes the shape the chart was made with: a spec for a spec
 | `bestFit` | boolean | Line charts: a dashed straight trend line fitted to one series |
 | `bestFitNumber` | number | Which series `bestFit` follows, counting from 0. Default 0 |
 | `bestFitTitle` | string | Legend name of the trend line. Default `"Line of Best Fit"` |
-| `axes` | `{x?, y?, r?}` | Per axis: `min`, `max`, `reverse`, `display`, `ticks` (`false` hides the tick labels) and `tickPadding`, plus `position` on `y` (`"left"` or `"right"`). `x` runs across and `y` up; `r` is the radar and polar area scale |
+| `axes` | `{x?, y?, r?}` | Per axis: `min`, `max`, `reverse`, `display`, `ticks` (`false` hides the tick labels) and `tickPadding`, plus `position`: `"bottom"` or `"top"` on `x`, `"left"` or `"right"` on `y`. `x` runs across and `y` up; `r` is the radar and polar area scale |
 
 Colors can be any CSS color, including `var(--color-red)`. Without one, series take the colors listed under Series colors in Chartwork's settings, then `--chart-color-1`, `--chart-color-2` and on from a CSS snippet, else the theme's colors.
 

@@ -1,5 +1,5 @@
 import type { ChartConfiguration } from "chart.js";
-import { CHART_KINDS, DATE_UNITS, ISO_DATE, LEGEND_SIDES, STEPS } from "../engine/spec.ts";
+import { AXIS_SIDES, CHART_KINDS, DATE_UNITS, ISO_DATE, LEGEND_ALIGNS, LEGEND_SIDES, STEPS } from "../engine/spec.ts";
 import type { AxisId, AxisSpec, ChartKind, ChartSpec, Series } from "../engine/spec.ts";
 import { applyAxis, legendPlace } from "../engine/config.ts";
 import { isObj, isOneOf } from "../engine/guards.ts";
@@ -49,8 +49,13 @@ export const BLOCK_KEYS: readonly string[] = [
   "xMin", "xMax", "xReverse", "xDisplay", "xTickDisplay", "xTickPadding",
   "yMin", "yMax", "yReverse", "yDisplay", "yTickDisplay", "yTickPadding",
   "rMin", "rMax", "spanGaps", "title", "valueLabels", "xLine", "yLine", "average",
-  "bestFit", "bestFitTitle", "bestFitNumber", "cumulative", "time", "yPosition",
+  "bestFit", "bestFitTitle", "bestFitNumber", "cumulative", "time", "xPosition", "yPosition", "legendAlign",
 ];
+
+function legendAlign(input: Record<string, unknown>): (typeof LEGEND_ALIGNS)[number] | undefined {
+  const align = input["legendAlign"];
+  return isOneOf(LEGEND_ALIGNS, align) ? align : undefined;
+}
 
 function fail(error: string): ParseResult {
   return { ok: false, error };
@@ -102,7 +107,8 @@ function num(v: unknown): number | undefined {
 
 // Charts reads these as xMin, yReverse, rMax and so on, one flat key per axis.
 // A category axis takes a label as its bound, which YAML may have read as a date.
-function parseAxis(input: Record<string, unknown>, id: AxisId): AxisSpec | undefined {
+// A string back is the error for a side the axis can't take.
+function parseAxis(input: Record<string, unknown>, id: AxisId): AxisSpec | string | undefined {
   const bound = (v: unknown): number | string | undefined => id === "r" ? num(v) : num(v) ?? label(v);
   const axis: AxisSpec = {};
   const min = bound(input[`${id}Min`]);
@@ -118,6 +124,12 @@ function parseAxis(input: Record<string, unknown>, id: AxisId): AxisSpec | undef
     if (display !== undefined) axis.display = display;
     if (ticks !== undefined) axis.ticks = ticks;
     if (padding !== undefined) axis.tickPadding = padding;
+    const sides = AXIS_SIDES[id];
+    const side = input[`${id}Position`];
+    if (side !== undefined) {
+      if (!isOneOf(sides, side)) return `${id}Position must be ${sides.join(" or ")}, not ${JSON.stringify(side)}.`;
+      axis.position = side;
+    }
   }
   return Object.keys(axis).length > 0 ? axis : undefined;
 }
@@ -255,14 +267,17 @@ function parseScatter(input: Record<string, unknown>): ParseResult {
   const scales: Record<string, unknown> = {};
   for (const id of ["x", "y"] as const) {
     const t = input[`${id}Title`];
-    scales[id] = applyAxis(typeof t === "string" && t ? { title: { display: true, text: t } } : {}, parseAxis(input, id));
+    const axis = parseAxis(input, id);
+    if (typeof axis === "string") return fail(axis);
+    scales[id] = applyAxis(typeof t === "string" && t ? { title: { display: true, text: t } } : {}, axis);
   }
   const legend = bool(input["legend"]);
   const side = input["legendPosition"];
+  const place = legendPlace(isOneOf(LEGEND_SIDES, side) ? side : undefined, legendAlign(input));
   const plugins: Record<string, unknown> = {
     legend: isOneOf(LEGEND_SIDES, side) && legend !== false
-      ? { display: true, ...legendPlace(side) }
-      : { display: legend ?? datasets.length > 1 },
+      ? { display: true, ...place }
+      : { display: legend ?? datasets.length > 1, ...place },
   };
   const title = label(input["title"]);
   if (title) plugins["title"] = { display: true, text: title };
@@ -358,14 +373,8 @@ export function parseChartBlock(input: unknown): ParseResult {
   const axisIds: AxisId[] = kind === "bar" || kind === "line" ? ["x", "y"] : kind === "radar" || kind === "polarArea" ? ["r"] : [];
   for (const id of axisIds) {
     const axis = parseAxis(input, id);
+    if (typeof axis === "string") return fail(axis);
     if (axis) spec.axes = { ...spec.axes, [id]: axis };
-  }
-  // The value axis can sit on the right, beside where the lines end. Sideways
-  // bars put their labels on y, so only upright ones read it.
-  const yPosition = input["yPosition"];
-  if (yPosition !== undefined && (kind === "bar" || kind === "line") && spec.horizontal !== true) {
-    if (yPosition !== "left" && yPosition !== "right") return fail(`yPosition must be left or right, not ${JSON.stringify(yPosition)}.`);
-    spec.axes = { ...spec.axes, y: { ...spec.axes?.y, position: yPosition } };
   }
 
   if (kind === "line" && typeof input["tension"] === "number") spec.tension = input["tension"];
@@ -382,6 +391,8 @@ export function parseChartBlock(input: unknown): ParseResult {
   if (legend === false) spec.legend = false;
   else if (isOneOf(LEGEND_SIDES, side)) spec.legend = side;
   else if (legend === true) spec.legend = true;
+  const align = legendAlign(input);
+  if (align) spec.legendAlign = align;
 
   const value: ParsedBlock = { spec };
   const width = blockWidth(input);

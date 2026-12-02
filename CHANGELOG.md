@@ -7,7 +7,8 @@ All notable changes to this project are documented here. Format based on [Keep a
 ### Added
 
 - `legendPosition: chartArea` in a `chart` block, or `legend: "chartArea"` in a script, draws the legend inside the plot, in its top-left corner.
-- `yPosition: right` in a `chart` block, or `axes.y.position` in a script, puts the value axis of an upright bar or line chart on the right.
+- `legendAlign: start|center|end` in a `chart` block or a script places the legend along its side, so a `chartArea` legend can sit top-right.
+- `xPosition: top` and `yPosition: right` in a `chart` block, or `axes.x.position` and `axes.y.position` in a script, move a bar, line or scatter chart's axis to its other side.
 
 ## [1.2.1] - 2026-11-07
 

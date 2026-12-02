@@ -341,11 +341,25 @@ void test("legendPosition takes chartArea, on a labelled block and a scatter blo
   assert.deepEqual(r.value.config.options?.plugins?.legend, { display: true, position: "chartArea", align: "start" });
 });
 
-void test("yPosition puts the value axis of upright bars and lines on the right", () => {
+void test("xPosition and yPosition move an axis to its other side, as drawn", () => {
   assert.deepEqual(ok({ ...base, type: "line", yPosition: "right", yMax: 9 }).spec.axes?.y, { max: 9, position: "right" });
   assert.equal(ok({ ...base, yPosition: "left" }).spec.axes?.y?.position, "left");
-  assert.equal(ok({ ...base, indexAxis: "y", yPosition: "right" }).spec.axes, undefined);
+  assert.equal(ok({ ...base, xPosition: "top" }).spec.axes?.x?.position, "top");
+  // Sideways bars keep y as the axis that runs up, so their labels move
+  assert.equal(ok({ ...base, indexAxis: "y", yPosition: "right" }).spec.axes?.y?.position, "right");
   assert.equal(ok({ ...base, type: "pie", yPosition: "right" }).spec.axes, undefined);
-  const r = parseChartBlock({ ...base, yPosition: "top" });
-  assert.deepEqual(r, { ok: false, error: 'yPosition must be left or right, not "top".' });
+  assert.deepEqual(parseChartBlock({ ...base, yPosition: "top" }), { ok: false, error: 'yPosition must be left or right, not "top".' });
+  assert.deepEqual(parseChartBlock({ ...base, xPosition: "left" }), { ok: false, error: 'xPosition must be bottom or top, not "left".' });
+  const r = parseChartBlock({ type: "scatter", yPosition: "right", xPosition: "top", series: [{ title: "S", data: [[1, 2]] }] });
+  assert.ok(r.ok && "config" in r.value);
+  const scales = r.value.config.options?.scales as Record<string, { position?: string }>;
+  assert.deepEqual([scales.x?.position, scales.y?.position], ["top", "right"]);
+});
+
+void test("legendAlign places the legend along its side, and moves a chartArea legend", () => {
+  assert.equal(ok({ ...base, legendAlign: "end" }).spec.legendAlign, "end");
+  assert.equal(ok({ ...base, legendAlign: "middle" }).spec.legendAlign, undefined);
+  const r = parseChartBlock({ type: "scatter", legendPosition: "chartArea", legendAlign: "end", series: [{ title: "S", data: [[1, 2]] }] });
+  assert.ok(r.ok && "config" in r.value);
+  assert.deepEqual(r.value.config.options?.plugins?.legend, { display: true, position: "chartArea", align: "end" });
 });
