@@ -90,9 +90,9 @@ void test("accepts a minimal and a full spec", () => {
     validateSpec({
       ...good(), title: "t", horizontal: true, stacked: false, valueLabels: true, sort: "value",
       order: ["b"], topN: 3, other: "Other", categoryColors: { a: "red" }, valueTitle: "v", barThickness: 20,
-      beginAtZero: false, tension: 0.4, legend: "bottom", labelColors: true, spanGaps: true,
+      beginAtZero: false, tension: 0.4, legend: "chartArea", labelColors: true, spanGaps: true,
       referenceLines: { x: ["a"], y: [2, 3] }, average: true, cumulative: true, bestFit: true, bestFitTitle: "t", bestFitNumber: 0,
-      axes: { x: { min: "a", max: 1, reverse: true, display: true, ticks: false, tickPadding: 4 }, y: {}, r: { max: 5 } },
+      axes: { x: { min: "a", max: 1, reverse: true, display: true, ticks: false, tickPadding: 4 }, y: { position: "right" }, r: { max: 5 } },
     }),
   );
 });
@@ -131,6 +131,9 @@ const bad: [string, (s: Record<string, unknown>) => void, RegExp][] = [
   ["axis key", (s) => { s.axes = { y: { minimum: 0 } }; }, /unknown field axes\.y\.minimum/],
   ["axis bound", (s) => { s.axes = { y: { max: true } }; }, /axes\.y\.max must be a finite number or a label/],
   ["axis flag", (s) => { s.axes = { x: { reverse: "yes" } }; }, /axes\.x\.reverse must be a boolean/],
+  ["axis position", (s) => { s.axes = { y: { position: "top" } }; }, /axes\.y\.position must be "left" or "right", got "top"/],
+  ["x axis position", (s) => { s.axes = { x: { position: "right" } }; }, /axes\.x\.position must be unset/],
+  ["legend side", (s) => { s.legend = "inside"; }, /legend must be true, false or one of top, bottom, left, right, chartArea/],
   ["topN", (s) => { s.topN = 2.5; }, /topN/],
   ["barThickness", (s) => { s.barThickness = -1; }, /barThickness/],
   ["height", (s) => { s.height = 0; }, /height/],

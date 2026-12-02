@@ -629,3 +629,23 @@ void test("a stacked running total sums each series first, and the average sits 
   assert.deepEqual(lines.map((l) => l.value), [2, 5]);
   assert.equal(config.plugins?.length, 1);
 });
+
+void test("a chartArea legend sits in the plot's top-left corner, a side legend only on its side", () => {
+  assert.deepEqual(
+    [at(opts({ ...spec, legend: "chartArea" }), "plugins.legend.position"), at(opts({ ...spec, legend: "chartArea" }), "plugins.legend.align")],
+    ["chartArea", "start"],
+  );
+  assert.equal(at(opts({ ...spec, legend: "right" }), "plugins.legend.position"), "right");
+  assert.equal(at(opts({ ...spec, legend: "right" }), "plugins.legend.align"), undefined);
+  assert.equal(at(opts(spec), "plugins.legend.position"), undefined);
+});
+
+void test("a chartArea legend takes no height from horizontal bars", () => {
+  const bars: ChartSpec = { ...spec, horizontal: true, legend: true };
+  assert.equal(chartHeight({ ...bars, legend: "chartArea" }), chartHeight(bars) - 32);
+});
+
+void test("the y axis position moves the value axis to the right", () => {
+  assert.equal(at(opts({ ...spec, kind: "line", axes: { y: { position: "right" } } }), "scales.y.position"), "right");
+  assert.equal(at(opts({ ...spec, kind: "line" }), "scales.y.position"), undefined);
+});

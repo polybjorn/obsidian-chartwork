@@ -11,7 +11,7 @@ const SPEC_KEYS = [
   "bestFit", "bestFitTitle", "bestFitNumber", "height", "width", "cumulative",
 ] as const;
 const SERIES_KEYS = ["name", "values", "color", "fill", "stepped", "hidden", "pointRadius"] as const;
-const AXIS_KEYS = ["min", "max", "reverse", "display", "ticks", "tickPadding"] as const;
+const AXIS_KEYS = ["min", "max", "reverse", "display", "ticks", "tickPadding", "position"] as const;
 
 // A field added to ChartSpec or Series but not to the lists above would be
 // rejected as unknown, so the build fails instead
@@ -142,6 +142,12 @@ function axes(v: unknown): Partial<Record<(typeof AXIS_IDS)[number], AxisSpec>> 
     }
     const pad = a.tickPadding;
     if (pad !== undefined && (typeof pad !== "number" || !Number.isFinite(pad))) fail(`${path}.tickPadding`, "a number", pad);
+    // Only the y axis takes a side: an x axis on the left or right is no axis at all
+    const side = a.position;
+    if (side !== undefined && id !== "y") fail(`${path}.position`, "unset, as only axes.y takes a position", side);
+    if (side !== undefined && side !== "left" && side !== "right") {
+      throw new Error(`chartwork: axes.y.position must be "left" or "right", got ${JSON.stringify(side)}`);
+    }
     out[id] = { ...(a as AxisSpec) };
   }
   return out;

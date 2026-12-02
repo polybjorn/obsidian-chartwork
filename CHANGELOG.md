@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `legendPosition: chartArea` in a `chart` block, or `legend: "chartArea"` in a script, draws the legend inside the plot, in its top-left corner.
+- `yPosition: right` in a `chart` block, or `axes.y.position` in a script, puts the value axis of an upright bar or line chart on the right.
+
 ## [1.2.1] - 2026-11-07
 
 ### Changed

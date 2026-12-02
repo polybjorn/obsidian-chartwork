@@ -248,6 +248,7 @@ export function applyAxis(scale: Record<string, unknown>, axis: AxisSpec | undef
   if (axis.min !== undefined || axis.max !== undefined) delete out.grace;
   if (axis.reverse !== undefined) out.reverse = axis.reverse;
   if (axis.display !== undefined) out.display = axis.display;
+  if (axis.position !== undefined) out.position = axis.position;
   if (axis.ticks !== undefined || axis.tickPadding !== undefined) {
     const ticks: Obj = { ...(isPlain(scale.ticks) ? scale.ticks : {}) };
     if (axis.ticks !== undefined) ticks.display = axis.ticks;
@@ -489,7 +490,7 @@ export function buildConfig(spec: ChartSpec, theme: Theme): ChartConfiguration {
   const plugins: Obj = {
     legend: {
       display: legendShown(spec, datasets.length),
-      ...(typeof spec.legend === "string" ? { position: spec.legend } : {}),
+      ...legendPlace(spec.legend),
       labels: legendLabels(theme),
     },
     title: { display: Boolean(spec.title), text: spec.title ?? "", color: theme.text, font: titleFont(theme) },
@@ -629,6 +630,13 @@ function stackTotal(series: PreparedSeries[], items: HoveredPoint[]): string {
   return values.length > 1 ? `Total: ${formatLabel(values.reduce((a, b) => a + b, 0), undefined)}` : "";
 }
 
+// A legend inside the plot sits in its top-left corner, where a chart whose
+// lines start low leaves room
+export function legendPlace(legend: ChartSpec["legend"]): Obj {
+  if (typeof legend !== "string") return {};
+  return legend === "chartArea" ? { position: legend, align: "start" } : { position: legend };
+}
+
 function legendShown(spec: ChartSpec, datasetCount: number): boolean {
   if (spec.legend !== undefined) return spec.legend !== false;
   return spec.kind === "pie" || spec.kind === "doughnut" || spec.kind === "polarArea" || datasetCount > 1;
@@ -640,9 +648,10 @@ export function chartHeight(spec: ChartSpec): number {
   if (!(spec.kind === "bar" && spec.horizontal === true)) return DEFAULT_HEIGHT;
   const data = prepareData(spec);
   // Unstacked series sit side by side within a label, so each takes a bar's
-  // room. A legend above or below the plot takes height from it.
+  // room. A legend above or below the plot takes height from it; one beside or
+  // inside it takes none.
   const bars = data.labels.length * (spec.stacked === true ? 1 : Math.max(1, data.series.length));
-  const sideLegend = spec.legend === "left" || spec.legend === "right";
+  const sideLegend = spec.legend === "left" || spec.legend === "right" || spec.legend === "chartArea";
   const legend = legendShown(spec, data.series.length) && !sideLegend ? 32 : 0;
   const room = 56 + (spec.title ? 32 : 0) + (spec.valueTitle ? 24 : 0) + legend;
   return bars * (spec.barThickness ?? DEFAULT_BAR_THICKNESS) + room;

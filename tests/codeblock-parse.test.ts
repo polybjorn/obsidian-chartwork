@@ -333,3 +333,19 @@ void test("dateAxis keeps date labels on the date axis and draws others as categ
   // No time, no hint
   assert.deepEqual(dateAxis(ok(base).spec), { spec: ok(base).spec });
 });
+
+void test("legendPosition takes chartArea, on a labelled block and a scatter block", () => {
+  assert.equal(ok({ ...base, legendPosition: "chartArea" }).spec.legend, "chartArea");
+  const r = parseChartBlock({ type: "scatter", legendPosition: "chartArea", series: [{ title: "S", data: [[1, 2]] }] });
+  assert.ok(r.ok && "config" in r.value);
+  assert.deepEqual(r.value.config.options?.plugins?.legend, { display: true, position: "chartArea", align: "start" });
+});
+
+void test("yPosition puts the value axis of upright bars and lines on the right", () => {
+  assert.deepEqual(ok({ ...base, type: "line", yPosition: "right", yMax: 9 }).spec.axes?.y, { max: 9, position: "right" });
+  assert.equal(ok({ ...base, yPosition: "left" }).spec.axes?.y?.position, "left");
+  assert.equal(ok({ ...base, indexAxis: "y", yPosition: "right" }).spec.axes, undefined);
+  assert.equal(ok({ ...base, type: "pie", yPosition: "right" }).spec.axes, undefined);
+  const r = parseChartBlock({ ...base, yPosition: "top" });
+  assert.deepEqual(r, { ok: false, error: 'yPosition must be left or right, not "top".' });
+});

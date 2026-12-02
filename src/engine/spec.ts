@@ -11,7 +11,8 @@ export type ChartKind = (typeof CHART_KINDS)[number] | "scatter";
 export const SORTS = ["none", "value", "label"] as const;
 export type Sort = (typeof SORTS)[number];
 
-export const LEGEND_SIDES = ["top", "bottom", "left", "right"] as const;
+// chartArea draws the legend inside the plot, in its top-left corner
+export const LEGEND_SIDES = ["top", "bottom", "left", "right", "chartArea"] as const;
 export type LegendSide = (typeof LEGEND_SIDES)[number];
 
 export const DATE_UNITS = ["day", "week", "month", "year"] as const;
@@ -37,6 +38,8 @@ export interface AxisSpec {
   ticks?: boolean;
   /** Pixels between the tick labels and the axis. */
   tickPadding?: number;
+  /** y only: the side the axis sits on, left by default. */
+  position?: "left" | "right";
 }
 
 export const STEPS = ["before", "after", "middle"] as const;
@@ -106,7 +109,7 @@ export interface ChartSpec {
   tension?: number;
   /** Line, radar: join the line across a missing value instead of leaving a gap. */
   spanGaps?: boolean;
-  /** Show the legend, or show it on one side. Defaults to shown when there is more than one series, and for pie, doughnut and polar area. */
+  /** Show the legend, or show it on one side or inside the plot (chartArea). Defaults to shown when there is more than one series, and for pie, doughnut and polar area. */
   legend?: boolean | LegendSide;
   /** Range, direction and visibility per axis. */
   axes?: Partial<Record<AxisId, AxisSpec>>;

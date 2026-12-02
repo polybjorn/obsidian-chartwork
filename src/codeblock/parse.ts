@@ -1,7 +1,7 @@
 import type { ChartConfiguration } from "chart.js";
 import { CHART_KINDS, DATE_UNITS, ISO_DATE, LEGEND_SIDES, STEPS } from "../engine/spec.ts";
 import type { AxisId, AxisSpec, ChartKind, ChartSpec, Series } from "../engine/spec.ts";
-import { applyAxis } from "../engine/config.ts";
+import { applyAxis, legendPlace } from "../engine/config.ts";
 import { isObj, isOneOf } from "../engine/guards.ts";
 import { LAYOUTS } from "./table.ts";
 import type { Layout } from "./table.ts";
@@ -49,7 +49,7 @@ export const BLOCK_KEYS: readonly string[] = [
   "xMin", "xMax", "xReverse", "xDisplay", "xTickDisplay", "xTickPadding",
   "yMin", "yMax", "yReverse", "yDisplay", "yTickDisplay", "yTickPadding",
   "rMin", "rMax", "spanGaps", "title", "valueLabels", "xLine", "yLine", "average",
-  "bestFit", "bestFitTitle", "bestFitNumber", "cumulative", "time",
+  "bestFit", "bestFitTitle", "bestFitNumber", "cumulative", "time", "yPosition",
 ];
 
 function fail(error: string): ParseResult {
@@ -261,7 +261,7 @@ function parseScatter(input: Record<string, unknown>): ParseResult {
   const side = input["legendPosition"];
   const plugins: Record<string, unknown> = {
     legend: isOneOf(LEGEND_SIDES, side) && legend !== false
-      ? { display: true, position: side }
+      ? { display: true, ...legendPlace(side) }
       : { display: legend ?? datasets.length > 1 },
   };
   const title = label(input["title"]);
@@ -359,6 +359,13 @@ export function parseChartBlock(input: unknown): ParseResult {
   for (const id of axisIds) {
     const axis = parseAxis(input, id);
     if (axis) spec.axes = { ...spec.axes, [id]: axis };
+  }
+  // The value axis can sit on the right, beside where the lines end. Sideways
+  // bars put their labels on y, so only upright ones read it.
+  const yPosition = input["yPosition"];
+  if (yPosition !== undefined && (kind === "bar" || kind === "line") && spec.horizontal !== true) {
+    if (yPosition !== "left" && yPosition !== "right") return fail(`yPosition must be left or right, not ${JSON.stringify(yPosition)}.`);
+    spec.axes = { ...spec.axes, y: { ...spec.axes?.y, position: yPosition } };
   }
 
   if (kind === "line" && typeof input["tension"] === "number") spec.tension = input["tension"];

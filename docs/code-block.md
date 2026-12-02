@@ -40,10 +40,11 @@ series:
 | `bestFitNumber` | line | Which series the trend line follows, counting from 0 |
 | `bestFitTitle` | line | Legend name of the trend line. Default `Line of Best Fit` |
 | `rMin` / `rMax` | radar, polarArea | Scale range. With `rMax` set, a value above it is drawn up to the outer ring and no further |
+| `yPosition` | bar, line | `right` puts the value axis on the right, `left` (default) on the left. A horizontal bar chart ignores it |
 | `labelColors: true` | bar | One color per label, as in a pie |
 | `valueLabels` | bar, line, pie, doughnut, polarArea | `true` prints each value on its bar, slice or point. `false` hides them on a single-series bar chart, where they show by default. Values use the same number format as the axis ticks. A zero bar, a point outside the axis range and a stacked segment too short for its value get no label |
 | `legend` | all | `false` hides the legend, `true` shows it |
-| `legendPosition` | all | `top`, `bottom`, `left` or `right` |
+| `legendPosition` | all | `top`, `bottom`, `left` or `right`, or `chartArea` for inside the plot, in its top-left corner |
 | `height` | all but scatter and sankey | Chart height in pixels, like `400`. The chart keeps it while the width follows the pane. Wins over the height a horizontal bar chart grows to |
 | `width` | all | Chart width, as CSS (`60%`) or pixels (`400`) |
 
