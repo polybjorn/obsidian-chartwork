@@ -45,6 +45,15 @@ With the symlink, `npm run preview` in a git worktree builds and copies `main.js
 | `npm test` | Run the tests |
 | `npm run screenshots` | Render the README and docs images from `docs/demo-vault` in a separate Obsidian instance; name shots after `--` to render only those. The README's GIF needs [ffmpeg](https://ffmpeg.org) |
 
+## What must keep working
+
+Charts live in notes nobody revisits after an update, and CI never loads the plugin in Obsidian. A change that touches one of these says in its pull request how it kept it:
+
+- **A `chart` block in a note.** Every key in `BLOCK_KEYS` keeps its name and meaning, and a key Charts also reads still draws as Charts draws it. Renaming or removing one is a major version.
+- **A Bases chart view already saved.** The options a `.base` file stores for the view still load, under the same names.
+- **A script chart.** `window.chartwork.render` and `window.renderChart` keep the arguments [script-api](docs/script-api.md) documents.
+- **Settings from the last release.** `data.json` still loads, and anything it does not expect falls back to the default rather than stopping the plugin.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/): `type: short imperative description`, where type is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `style` or `revert`. Messages that don't fit may be rewritten when the PR lands.
