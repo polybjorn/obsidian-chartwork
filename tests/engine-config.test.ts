@@ -585,7 +585,7 @@ void test("a line point takes a fingertip-sized hit area", () => {
 
 void test("barSide sits beside the bar, level with its middle, on the roomier side", () => {
   const model = { chart: { chartArea: { left: 0, right: 100, top: 0, bottom: 100 } } } as never;
-  const place = (props: object) => barSide.call(model, [{ element: new BarElement(props as never), datasetIndex: 0, index: 0 }]);
+  const place = (props: object) => barSide.call(model, [{ element: new BarElement(props), datasetIndex: 0, index: 0 }]);
   const upright = { horizontal: false, y: 20, base: 60, width: 10, height: 40 };
   assert.deepEqual(place({ ...upright, x: 30 }), { x: 35, y: 40, xAlign: "left", yAlign: "center" });
   assert.deepEqual(place({ ...upright, x: 70 }), { x: 65, y: 40, xAlign: "right", yAlign: "center" });
