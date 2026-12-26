@@ -144,9 +144,34 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/commit-gate/commit-gate.sh"
 
+  # Fails on findings the push or pull request adds. Older ones do not count,
+  # because the rules report safe code too. A tag or a new branch has no earlier
+  # commit to compare with, so there it only reports. The empty .semgrepignore
+  # keeps tests/ in the scan, which semgrep's built-in ignore list drops.
+  semgrep:
+    runs-on: semgrep
+    timeout-minutes: 10
+    steps:
+      - name: Fetch ci-actions
+        run: git clone -q --depth 1 --branch v1 "$GITHUB_SERVER_URL/bjorn/ci-actions.git" "${RUNNER_TEMP:-/tmp}/ci-actions"
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+          DEPTH: "0"
+          EXTRA_REFS: ${{ github.event.pull_request.base.ref }}
+        run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/checkout/checkout.sh"
+      - name: Self-test the gate
+        run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/semgrep-scan/selftest.sh"
+      - name: Scan for new findings
+        env:
+          RULESETS: typescript javascript
+          FAIL_ON: new
+          BASELINE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/semgrep-scan/scan.sh"
+
   github-sync:
     if: github.event_name == 'push'
-    needs: [attribution, prose, test]
+    needs: [attribution, prose, test, semgrep]
     runs-on: docker
     timeout-minutes: 10
     steps:
