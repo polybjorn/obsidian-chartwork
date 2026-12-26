@@ -46,12 +46,12 @@ The forge's `github-sync` job copies `main` and each tag to GitHub. A tag landin
 1. Run the test plan above.
 2. `npm outdated eslint-plugin-obsidianmd` prints nothing. Renovate raises its updates weekly; merge a waiting one first, so lint runs the rules Obsidian's review uses.
 3. On [community.obsidian.md](https://community.obsidian.md), run Preview Branch Scan with the branch field blank, which scans `main`, and clear every error and warning. The scan has checks lint lacks, such as a warning on `:has()` selectors.
-4. Rename `## [Unreleased]` in `CHANGELOG.md` to `## [X.Y.Z] - YYYY-MM-DD`. This section becomes the release notes. A tag with no notes in the changelog, beta or stable, fails the forge's `test` job and never reaches GitHub.
+4. `node scripts/changelog.ts release X.Y.Z` moves the entries in `changelog.d/` into a dated `CHANGELOG.md` section and deletes their files. Read it through, since it becomes the release notes. A tag with no notes, beta or stable, fails the forge's `test` job and never reaches GitHub.
 5. `npm version X.Y.Z --git-tag-version=false` sets the version in `package.json`, `manifest.json` and `versions.json`.
 6. Commit, tag and push:
 
    ```sh
-   git add CHANGELOG.md package.json package-lock.json manifest.json versions.json
+   git add CHANGELOG.md changelog.d package.json package-lock.json manifest.json versions.json
    git commit -m "chore: release X.Y.Z"
    git tag -a X.Y.Z -m "X.Y.Z"
    git push origin main X.Y.Z
@@ -64,6 +64,6 @@ A tag like `1.1.0-beta.1` publishes a GitHub pre-release that only [BRAT](https:
 1. Tag the commit to test, on `main` or on a branch not merged yet, without bumping the version: `git tag -a 1.1.0-beta.1 -m 1.1.0-beta.1 && git push origin <branch> 1.1.0-beta.1`. The branch goes in the same push, because the forge's GitHub sync finds the tagged commit only on a branch it holds; a tag pushed alone fails that job, and a rerun after pushing the branch syncs it. Don't run `npm version`, which writes `manifest.json` and `versions.json`. The release workflow sets the version in the uploaded `manifest.json`.
 2. Testers run "BRAT: Add a beta plugin for testing" with `polybjorn/obsidian-chartwork` and pick the beta. BRAT then follows each new one.
 
-A beta has no changelog section of its own. Its release notes are `[Unreleased]` at the tagged commit, so each one lists everything since the last stable release, and the compare link under them shows what changed since the beta before. The stable release needs nothing folded.
+A beta has no changelog section of its own. Its release notes are the entries in `changelog.d/` at the tagged commit, so each one lists everything since the last stable release, and the compare link under them shows what changed since the beta before. The stable release needs nothing folded.
 
 Once the stable release is out, the release workflow deletes the GitHub releases of every beta at or below it, since BRAT moves testers to the stable version on its own. Their tags stay.

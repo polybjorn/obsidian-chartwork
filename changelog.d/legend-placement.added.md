@@ -1,0 +1,2 @@
+- `legendPosition: chartArea` in a `chart` block, or `legend: "chartArea"` in a script, draws the legend inside the plot, in its top-left corner.
+- `legendAlign: start|center|end` in a `chart` block or a script places the legend along its side, so a `chartArea` legend can sit top-right.

@@ -2,14 +2,6 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
-
-### Added
-
-- `legendPosition: chartArea` in a `chart` block, or `legend: "chartArea"` in a script, draws the legend inside the plot, in its top-left corner.
-- `legendAlign: start|center|end` in a `chart` block or a script places the legend along its side, so a `chartArea` legend can sit top-right.
-- `xPosition: top` and `yPosition: right` in a `chart` block, or `axes.x.position` and `axes.y.position` in a script, move a bar, line or scatter chart's axis to its other side.
-
 ## [1.2.1] - 2026-11-07
 
 ### Changed
