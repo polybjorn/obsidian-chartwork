@@ -66,4 +66,4 @@ A tag like `1.1.0-beta.1` publishes a GitHub pre-release that only [BRAT](https:
 
 A beta has no changelog section of its own. Its release notes are the entries in `changelog.d/` at the tagged commit, so each one lists everything since the last stable release, and the compare link under them shows what changed since the beta before. The stable release needs nothing folded.
 
-Once the stable release is out, the release workflow deletes the GitHub releases of every beta at or below it, since BRAT moves testers to the stable version on its own. Their tags stay.
+Once the stable release is out, the release workflow deletes the GitHub releases of every beta at or below it, since BRAT moves testers to the stable version on its own. Their tags go too, on the forge and on GitHub.
