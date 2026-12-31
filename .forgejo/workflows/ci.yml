@@ -22,6 +22,11 @@ defaults:
   run:
     shell: bash
 
+# Files neither test nor semgrep opens, for the scope step below. The tests read
+# CHANGELOG.md and changelog.d/, and eslint reads LICENSE, so those stay out.
+env:
+  IGNORE: '^(docs/.*\.(md|csv|base|canvas|png|gif|json)$|(README|CONTRIBUTING|SECURITY)\.md$|(_typos\.toml|\.gitignore|\.editorconfig)$|\.github/|\.forgejo/workflows/advisories\.yml$)'
+
 jobs:
   attribution:
     runs-on: short
@@ -71,12 +76,27 @@ jobs:
       - name: Checkout
         env:
           TOKEN: ${{ github.token }}
+          DEPTH: "0"
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/checkout/checkout.sh"
+      - &scope
+        name: Anything new to check
+        id: scope
+        env:
+          TOKEN: ${{ github.token }}
+          JOB: CI / ${{ github.job }}
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+        run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/job-scope/scope.sh"
       # Offline against the runner's /osv cache, so the package list never
       # reaches osv.dev. It reads the lockfile, so it sits ahead of npm ci.
       # A finding to live with goes in osv-scanner.toml as [[IgnoredVulns]].
       - name: Self-test the OSV gate
-        if: github.ref != 'refs/heads/main'
+        if: steps.scope.outputs.run != 'false' && github.ref != 'refs/heads/main'
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/osv-scan/selftest.sh"
       # A pull request fails only on findings its base commit lacks, so an
       # advisory on a dependency it did not touch leaves it green. A tag has no
@@ -84,26 +104,30 @@ jobs:
       # which files an issue, so an advisory published since the merge cannot
       # hold back github-sync.
       - name: Base commit for the OSV gate
-        if: github.event_name == 'pull_request'
+        if: steps.scope.outputs.run != 'false' && github.event_name == 'pull_request'
         env:
           TOKEN: ${{ github.token }}
           REF: ${{ github.event.pull_request.base.sha }}
           TARGET_PATH: ${{ runner.temp }}/osv-base
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/checkout/checkout.sh"
       - name: Known vulnerabilities in dependencies
-        if: github.ref != 'refs/heads/main'
+        if: steps.scope.outputs.run != 'false' && github.ref != 'refs/heads/main'
         env:
           BASE_PATH: ${{ github.event_name == 'pull_request' && format('{0}/osv-base', runner.temp) || '' }}
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/osv-scan/scan.sh"
       - run: npm ci
+        if: steps.scope.outputs.run != 'false'
         timeout-minutes: 5
       - run: npm run build
+        if: steps.scope.outputs.run != 'false'
       - run: npm run lint
+        if: steps.scope.outputs.run != 'false'
       - run: npm test
+        if: steps.scope.outputs.run != 'false'
       # Ahead of github-sync, so a tag with no notes can still be deleted here
       # before GitHub sees it
       - name: Release notes for the tag
-        if: startsWith(github.ref, 'refs/tags/')
+        if: steps.scope.outputs.run != 'false' && startsWith(github.ref, 'refs/tags/')
         run: node scripts/changelog.ts notes "$GITHUB_REF_NAME" > /dev/null
 
   changelog:
@@ -160,9 +184,12 @@ jobs:
           DEPTH: "0"
           EXTRA_REFS: ${{ github.event.pull_request.base.ref }}
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/checkout/checkout.sh"
+      - *scope
       - name: Self-test the gate
+        if: steps.scope.outputs.run != 'false'
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/semgrep-scan/selftest.sh"
       - name: Scan for new findings
+        if: steps.scope.outputs.run != 'false'
         env:
           RULESETS: typescript javascript
           FAIL_ON: new
