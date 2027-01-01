@@ -17,6 +17,8 @@ on:
     branches: [main]
     # The two label types rerun the changelog check when no-changelog changes
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # A manual run lists every semgrep finding in the tree, old ones included
+  workflow_dispatch:
 
 defaults:
   run:
@@ -192,7 +194,7 @@ jobs:
         if: steps.scope.outputs.run != 'false'
         env:
           RULESETS: typescript javascript
-          FAIL_ON: new
+          FAIL_ON: ${{ github.event_name == 'workflow_dispatch' && 'none' || 'new' }}
           BASELINE_COMMIT: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash "${RUNNER_TEMP:-/tmp}/ci-actions/semgrep-scan/scan.sh"
 
